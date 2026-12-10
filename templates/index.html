@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07101f">
+    <title>Yangi yil — Yaqinlarimga</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<canvas id="fireworkCanvas" aria-hidden="true"></canvas>
+
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
+<div class="santa" id="santa" aria-hidden="true">🎅 🛷</div>
+
+<div class="snow-ground" aria-hidden="true"></div>
+
+<div class="tree-scene" aria-hidden="true">
+    <div class="tree tree-left">
+        <div class="tree-star">★</div><div class="tier tier-one"></div>
+        <div class="tier tier-two"></div><div class="tier tier-three"></div>
+        <div class="tree-trunk"></div><div class="tree-baubles">🔴 🟡 🔵</div>
+    </div>
+    <div class="tree tree-right">
+        <div class="tree-star">★</div><div class="tier tier-one"></div>
+        <div class="tier tier-two"></div><div class="tier tier-three"></div>
+        <div class="tree-trunk"></div><div class="tree-baubles">🟡 🔴 🟢</div>
+    </div>
+</div>
+
+<header class="topbar">
+    <a href="/" class="logo"><span class="logo-star">✦</span> NEW YEAR <b>2027</b></a>
+    <button class="music-button" id="musicButton" type="button">
+        <span>♫</span><span>Musiqa tanlash</span>
+    </button>
+</header>
+
+<main class="main-container">
+    <section class="hero">
+        <div class="hero-label"><span class="live-dot"></span> BAYRAM MO‘JIZASI YAQIN</div>
+        <div class="hero-sparkle">✧</div>
+        <h1>Yangi yil <span>mo‘jizalari</span><br>boshlanmoqda!</h1>
+        <p class="hero-description">Eng aziz insonlaringiz uchun eng samimiy tilaklar tayyorlangan.</p>
+        <div class="year-display"><span>2027</span><i></i><small>A NEW BEGINNING</small></div>
+    </section>
+
+    <section class="music-player glass-card" id="musicPicker">
+        <div class="card-icon">🎵</div>
+        <h2>Yangi yil musiqasini tanlang</h2>
+        <p>Saytni boshlashdan oldin yoqtirgan bayram qo‘shig‘ingizni tanlang. Yuklangan audio fayllar ham, YouTube qo‘shiqlari ham ishlaydi.</p>
+        <div class="song-list" id="songList"><p>Qo‘shiqlar yuklanmoqda...</p></div>
+        <button type="button" class="secondary-button" id="stopMusicButton">■ Musiqani to‘xtatish</button>
+        <div id="youtubePlayer"></div>
+        <audio id="uploadedAudioPlayer" controls class="uploaded-audio-player" style="display:none;width:100%;margin-top:14px"></audio>
+        <p class="music-hint">Qo‘shiqni boshlash uchun tanlang. Musiqalar tugagach avtomatik navbatdagi qo‘shiqqa o‘tadi.</p>
+    </section>
+
+    <section class="countdown-section">
+        <div class="section-heading"><i></i><span>YANGI YILGACHA QOLDI</span><i></i></div>
+        <div class="countdown">
+            <div class="time-card"><strong id="days">00</strong><small>KUN</small></div>
+            <b class="time-separator">:</b>
+            <div class="time-card"><strong id="hours">00</strong><small>SOAT</small></div>
+            <b class="time-separator">:</b>
+            <div class="time-card"><strong id="minutes">00</strong><small>DAQIQA</small></div>
+            <b class="time-separator">:</b>
+            <div class="time-card"><strong id="seconds">00</strong><small>SONIYA</small></div>
+        </div>
+        <p class="countdown-note" id="countdownNote">✨ Tabriknoma Yangi yil kirishi bilan ochiladi!</p>
+    </section>
+
+    <section class="identity-section glass-card" id="identitySection">
+        <div class="card-icon">🎁</div>
+        <h2>Kim uchun tabrik tayyorlaymiz?</h2>
+        <p>Ismingizni ro‘yxatdan tanlang. Sizga atalgan maxsus tabrik shu yerda ochiladi.</p>
+        <div class="identity-form">
+            <select id="relativeSelect"><option value="">Ismingizni tanlang...</option></select>
+            <button id="identifyButton" class="primary-button" type="button">Davom etish <span>→</span></button>
+        </div>
+        <p class="error-message" id="identityError"></p>
+    </section>
+
+    <section class="greeting-section glass-card hidden" id="greetingSection">
+        <div class="gift-top">✦ 🎄 ✦</div>
+        <div id="lockedContent">
+            <div class="lock-icon">🔒</div>
+            <h2>Shaxsiy tabriknoma</h2>
+            <p class="greeting-for"><span id="lockedName"></span> uchun maxsus tayyorlangan.</p>
+            <div class="gold-divider"></div>
+            <p class="locked-message">Tabriknoma Yangi yil kirishi bilan avtomatik ochiladi!</p>
+            <p class="small-countdown">Yangi yilni birgalikda kutamiz ❤️</p>
+        </div>
+        <div class="hidden" id="unlockedContent">
+            <div class="celebration-icon">🎉</div>
+            <div class="opened-label">✨ TABRIKNOMA OCHILDI ✨</div>
+            <h2>Yangi yilingiz muborak, <span id="greetingName"></span>!</h2>
+            <div class="gold-divider"></div>
+            <p class="personal-message" id="personalMessage"></p>
+            <div class="signature"><span>Mehr bilan,</span><strong>Sizni qadrlovchi yaqinlaringiz ❤️</strong></div>
+            <button class="share-button" id="shareButton" type="button">↗ Tabrikni ulashish</button>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-stars">✦ ✧ ✦</div>
+        <p>Har bir yangi yil — yangi umidlar, yangi orzular va yangi imkoniyatlar.</p>
+        <span>MADE WITH ❤️ FOR FAMILY · 2027</span>
+    </footer>
+</main>
+
+<!-- Pastki o‘ng burchakdagi juda kichik maxfiy admin nuqtasi -->
+<button class="secret-dot" id="secretDot" aria-label="Admin panel"></button>
+
+<div class="modal-overlay hidden" id="passwordModal">
+    <div class="modal-box">
+        <button class="close-modal" data-close="passwordModal" type="button">×</button>
+        <div class="modal-icon">🔐</div>
+        <h2>Admin kirish</h2>
+        <p>Maxfiy parolni kiriting.</p>
+        <input type="password" id="adminPassword" placeholder="Admin paroli">
+        <button class="primary-button full-button" id="adminLoginButton" type="button">Kirish →</button>
+        <p class="error-message" id="loginError"></p>
+    </div>
+</div>
+
+<div class="modal-overlay hidden" id="adminModal">
+    <div class="modal-box admin-box">
+        <div class="admin-header">
+            <div><span class="admin-label">CONTROL CENTER</span><h2>Admin panel</h2></div>
+            <button class="close-modal" data-close="adminModal" type="button">×</button>
+        </div>
+        <div class="admin-tabs">
+            <button class="tab-button active" data-tab="manageTab" type="button">Qarindoshlar</button>
+            <button class="tab-button" data-tab="musicTab" type="button">Musiqalar</button>
+            <button class="tab-button" data-tab="testTab" type="button">Sinov rejimi</button>
+        </div>
+        <div class="tab-content active" id="manageTab">
+            <h3 id="formHeading">+ Yangi qarindosh qo‘shish</h3>
+            <input type="hidden" id="editId">
+            <label for="newName">Ismi</label>
+            <input type="text" id="newName" maxlength="80" placeholder="Masalan: Bobom">
+            <label for="newMessage">Shaxsiy tabrik matni</label>
+            <textarea id="newMessage" rows="5" maxlength="5000" placeholder="Yangi yil tabrigi..."></textarea>
+            <button class="primary-button full-button" id="saveRelativeButton" type="button">Saqlash</button>
+            <button class="secondary-button full-button hidden" id="cancelEditButton" type="button">Tahrirlashni bekor qilish</button>
+            <p id="adminMessage" class="admin-message"></p>
+            <div class="admin-divider"></div>
+            <h3>Mavjud qarindoshlar</h3>
+            <div id="relativesList" class="relatives-list">Yuklanmoqda...</div>
+        </div>
+        <div class="tab-content" id="musicTab">
+            <h3>♫ Kompyuterdan musiqa yuklash</h3>
+            <p>Istalgan audio/musiqa faylni tanlang. Qo‘shiq nomi fayl nomidan avtomatik olinadi.</p>
+            <label for="songFile">Musiqa fayli</label>
+            <input type="file" id="songFile" accept="*/*">
+            <button class="primary-button full-button" id="uploadSongButton" type="button">Tanlangan musiqani yuklash</button>
+            <div class="admin-divider"></div>
+            <h3>YouTube havolasi orqali qo‘shish</h3>
+            <label for="songTitle">Qo‘shiq nomi</label>
+            <input type="text" id="songTitle" maxlength="150" placeholder="Masalan: Happy New Year — ABBA">
+            <label for="songUrl">YouTube havolasi yoki video ID</label>
+            <input type="text" id="songUrl" placeholder="https://www.youtube.com/watch?v=...">
+            <button class="secondary-button full-button" id="addSongButton" type="button">YouTube qo‘shig‘ini saqlash</button>
+            <p id="songAdminMessage" class="admin-message"></p>
+            <div class="admin-divider"></div>
+            <h3>Saytdagi qo‘shiqlar</h3>
+            <div id="adminSongsList" class="relatives-list">Yuklanmoqda...</div>
+        </div>
+        <div class="tab-content" id="testTab">
+            <div class="test-icon">🚀</div>
+            <h3>Yangi yilni sinab ko‘ring!</h3>
+            <p>Haqiqiy sanani kutmasdan tabriknoma, konfetti va salyutni tekshiring.</p>
+            <div class="test-status" id="testStatus">Sinov rejimi o‘chirilgan</div>
+            <button class="primary-button full-button" id="testButton" type="button">Taymerni hozir sinab ko‘rish</button>
+            <p class="test-warning">Sinov rejimi faqat admin sessiyasida ishlaydi. Haqiqiy sana o‘zgarmaydi.</p>
+        </div>
+        <button class="logout-button" id="adminLogoutButton" type="button">Admin paneldan chiqish</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const api = async (url, options = {}) => {
+    const response = await fetch(url, {
+        ...options,
+        headers: {"Content-Type": "application/json", ...(options.headers || {})}
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Xatolik yuz berdi.");
+    return data;
+};
+
+let selectedUser = null;
+let countdownTarget = 0;
+let testMode = false;
+let isUnlocked = false;
+let playlistSongs = [];
+let currentSongIndex = -1;
+let autoCycleEnabled = true;
+let fireworksTimer = null;
+let fireworkParticles = [];
+let snowflakes = [];
+let snowGround = [];
+let confettiParticles = [];
+let confettiRunning = false;
+let snowAnimationStarted = false;
+let fireworkAnimationStarted = false;
+
+function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 3000);
+}
+
+function resizeCanvas(canvas, ctx) {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * ratio);
+    canvas.height = Math.floor(window.innerHeight * ratio);
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+
+/* COUNTDOWN */
+async function loadCountdown() {
+    try {
+        const data = await api("/api/countdown");
+        countdownTarget = data.target * 1000;
+        testMode = data.test_mode;
+        $("countdownNote").textContent = `✨ ${data.year}-yil kirib kelishiga qoldi!`;
+        updateCountdown();
+    } catch (error) {
+        $("countdownNote").textContent = error.message;
+    }
+}
+
+function updateCountdown() {
+    let distance = countdownTarget - Date.now();
+    if (testMode) distance = 0;
+
+    if (distance <= 0) {
+        ["days", "hours", "minutes", "seconds"].forEach(id => $(id).textContent = "00");
+        $("countdownNote").textContent = "🎉 YANGI YIL MUBORAK! 🎉";
+        if (selectedUser && !isUnlocked) unlockGreeting();
+        return;
+    }
+
+    const days = Math.floor(distance / 86400000);
+    const hours = Math.floor((distance % 86400000) / 3600000);
+    const minutes = Math.floor((distance % 3600000) / 60000);
+    const seconds = Math.floor((distance % 60000) / 1000);
+    $("days").textContent = String(days).padStart(2, "0");
+    $("hours").textContent = String(hours).padStart(2, "0");
+    $("minutes").textContent = String(minutes).padStart(2, "0");
+    $("seconds").textContent = String(seconds).padStart(2, "0");
+}
+setInterval(updateCountdown, 250);
+
+/* USER IDENTIFICATION */
+async function loadRelatives() {
+    const people = await api("/api/relatives");
+    const select = $("relativeSelect");
+    select.innerHTML = '<option value="">Ismingizni tanlang...</option>';
+    people.forEach(person => {
+        const option = document.createElement("option");
+        option.value = person.id;
+        option.textContent = person.name;
+        select.appendChild(option);
+    });
+
+    const savedId = localStorage.getItem("newyear_user");
+    if (savedId && people.some(p => String(p.id) === savedId)) {
+        select.value = savedId;
+        await selectUser(savedId);
+    } else {
+        localStorage.removeItem("newyear_user");
+    }
+}
+
+async function selectUser(id) {
+    const person = await api("/api/relative/" + encodeURIComponent(id));
+    selectedUser = person;
+    $("identitySection").classList.add("hidden");
+    $("greetingSection").classList.remove("hidden");
+    $("lockedName").textContent = person.name;
+    $("greetingName").textContent = person.name;
+    $("personalMessage").textContent = person.message;
+    localStorage.setItem("newyear_user", String(person.id));
+    isUnlocked = false;
+    $("lockedContent").classList.remove("hidden");
+    $("unlockedContent").classList.add("hidden");
+    $("greetingSection").classList.remove("unlocked-card");
+    updateCountdown();
+}
+
+$("identifyButton").addEventListener("click", async () => {
+    const id = $("relativeSelect").value;
+    if (!id) {
+        $("identityError").textContent = "Iltimos, ismingizni tanlang.";
+        return;
+    }
+    try {
+        $("identityError").textContent = "";
+        await selectUser(id);
+    } catch (error) {
+        $("identityError").textContent = error.message;
+    }
+});
+
+/* UNLOCK + CELEBRATION */
+function unlockGreeting() {
+    if (!selectedUser || isUnlocked) return;
+    isUnlocked = true;
+    $("lockedContent").classList.add("hidden");
+    $("unlockedContent").classList.remove("hidden");
+    $("greetingSection").classList.add("unlocked-card");
+    launchConfetti();
+    startFireworks();
+    playCelebrationSound();
+    showToast("🎉 Yangi yil muborak!");
+}
+
+function launchConfetti() {
+    const canvas = $("confettiCanvas");
+    const ctx = canvas.getContext("2d");
+    resizeCanvas(canvas, ctx);
+    confettiParticles = [];
+    for (let i = 0; i < 220; i++) {
+        confettiParticles.push({
+            x: Math.random() * innerWidth,
+            y: -Math.random() * innerHeight,
+            vx: Math.random() * 3 - 1.5,
+            vy: Math.random() * 4 + 2,
+            size: Math.random() * 7 + 3,
+            color: ["#f5c75e", "#fff", "#f04452", "#20c997", "#a78bfa"][i % 5],
+            rotation: Math.random() * 6
+        });
+    }
+    if (!confettiRunning) {
+        confettiRunning = true;
+        drawConfetti();
+    }
+}
+
+function drawConfetti() {
+    const canvas = $("confettiCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    confettiParticles.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * .65);
+        ctx.restore();
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += .06;
+        if (p.y > innerHeight + 20) {
+            p.y = -15;
+            p.x = Math.random() * innerWidth;
+        }
+    });
+    requestAnimationFrame(drawConfetti);
+}
+
+function playCelebrationSound() {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
+            const oscillator = ctx.createOscillator();
+            const gain = ctx.createGain();
+            oscillator.type = "sine";
+            oscillator.frequency.value = frequency;
+            const start = ctx.currentTime + index * .15;
+            gain.gain.setValueAtTime(.0001, start);
+            gain.gain.exponentialRampToValueAtTime(.10, start + .04);
+            gain.gain.exponentialRampToValueAtTime(.0001, start + .48);
+            oscillator.connect(gain);
+            gain.connect(ctx.destination);
+            oscillator.start(start);
+            oscillator.stop(start + .5);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 2000);
+    } catch (error) {
+        console.log("Audio brauzerda mavjud emas.");
+    }
+}
+
+/* FIREWORKS CANVAS */
+function startFireworks() {
+    const canvas = $("fireworkCanvas");
+    const ctx = canvas.getContext("2d");
+    resizeCanvas(canvas, ctx);
+    $("fireworkCanvas").classList.add("visible");
+
+    function burst() {
+        const x = Math.random() * innerWidth * .8 + innerWidth * .1;
+        const y = Math.random() * innerHeight * .42 + 40;
+        const colors = ["#ffd166", "#ff5d73", "#7ce7c5", "#8bb8ff", "#ffffff"];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 65; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 4 + 1;
+            fireworkParticles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 1,
+                color
+            });
+        }
+    }
+
+    burst();
+    clearInterval(fireworksTimer);
+    fireworksTimer = setInterval(burst, 1500);
+
+    if (!fireworkAnimationStarted) {
+        fireworkAnimationStarted = true;
+        drawFireworks();
+    }
+}
+
+function drawFireworks() {
+    const canvas = $("fireworkCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    fireworkParticles = fireworkParticles.filter(p => p.life > 0);
+    fireworkParticles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += .035;
+        p.vx *= .99;
+        p.life -= .012;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(drawFireworks);
+}
+
+/* SNOW */
+function initSnow() {
+    const canvas = $("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    resizeCanvas(canvas, ctx);
+    snowGround = new Array(Math.ceil(innerWidth / 3)).fill(0);
+    snowflakes = [];
+    for (let i = 0; i < 150; i++) {
+        snowflakes.push({
+            x: Math.random() * innerWidth,
+            y: Math.random() * innerHeight,
+            r: Math.random() * 2.5 + .8,
+            speed: Math.random() * 1.3 + .35,
+            wind: Math.random() * .7 - .35,
+            alpha: Math.random() * .55 + .3
+        });
+    }
+    if (!snowAnimationStarted) {
+        snowAnimationStarted = true;
+        drawSnow();
+    }
+}
+
+function drawSnow() {
+    const canvas = $("snowCanvas");
+    const ctx = canvas.getContext("2d");
+    const w = innerWidth, h = innerHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    snowflakes.forEach(s => {
+        s.x += s.wind + Math.sin(s.y / 55) * .15;
+        s.y += s.speed;
+        const index = Math.min(snowGround.length - 1, Math.max(0, Math.floor(s.x / 3)));
+        if (s.y >= h - snowGround[index] - s.r) {
+            snowGround[index] = Math.min(55, snowGround[index] + .12);
+            s.y = -8;
+            s.x = Math.random() * w;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+        ctx.fill();
+    });
+
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    snowGround.forEach((height, i) => ctx.lineTo(i * 3, h - height));
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    const gradient = ctx.createLinearGradient(0, h - 60, 0, h);
+    gradient.addColorStop(0, "rgba(255,255,255,.96)");
+    gradient.addColorStop(1, "rgba(184,217,245,.98)");
+    ctx.fillStyle = gradient;
+    ctx.fill();
+    requestAnimationFrame(drawSnow);
+}
+
+/* SANTA */
+function santaAnimation() {
+    const santa = $("santa");
+    santa.classList.remove("santa-fly");
+    void santa.offsetWidth;
+    santa.classList.add("santa-fly");
+}
+setInterval(santaAnimation, 26000);
+setTimeout(santaAnimation, 3000);
+
+/* TOP BUTTON */
+$("musicButton").addEventListener("click", () => {
+    $("musicPicker").scrollIntoView({behavior: "smooth", block: "center"});
+});
+
+/* MUSIC PLAYER */
+async function loadSongs() {
+    try {
+        const songs = await api("/api/songs");
+        playlistSongs = songs;
+        const list = $("songList");
+        list.replaceChildren();
+        if (!songs.length) { list.textContent = "Hozircha qo‘shiq qo‘shilmagan."; return; }
+        songs.forEach((song, idx) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = (song.media_type === "file" ? "♫ " : "▶ ") + song.title;
+            button.addEventListener("click", () => {
+                autoCycleEnabled = true;
+                playSongAtIndex(idx);
+            });
+            list.append(button);
+        });
+    } catch (error) { $("songList").textContent = error.message; }
+}
+
+function playSongAtIndex(index) {
+    if (!playlistSongs.length) return;
+    currentSongIndex = ((index % playlistSongs.length) + playlistSongs.length) % playlistSongs.length;
+    const song = playlistSongs[currentSongIndex];
+    if (song.media_type === "file") {
+        playUploadedSong(song.audio_url);
+    } else {
+        playSong(song.youtube_id);
+    }
+}
+
+function playNextSongAuto() {
+    if (!autoCycleEnabled || !playlistSongs.length) return;
+    playSongAtIndex(currentSongIndex + 1);
+}
+
+function playUploadedSong(url) {
+    $("youtubePlayer").replaceChildren();
+    const audio = $("uploadedAudioPlayer");
+    audio.style.display = "block";
+    audio.src = url;
+    audio.play().catch(() => showToast("Musiqani eshitish uchun pleyerdagi Play tugmasini bosing."));
+}
+
+$("uploadedAudioPlayer").addEventListener("ended", () => {
+    playNextSongAuto();
+});
+
+function playSong(id) {
+    $("uploadedAudioPlayer").pause();
+    $("uploadedAudioPlayer").removeAttribute("src");
+    $("uploadedAudioPlayer").style.display = "none";
+    const frame = document.createElement("iframe");
+    frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0`;
+    frame.title = "Yangi yil musiqasi";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture";
+    frame.allowFullscreen = true;
+    $("youtubePlayer").replaceChildren(frame);
+}
+
+$("stopMusicButton").addEventListener("click", () => {
+    autoCycleEnabled = false;
+    currentSongIndex = -1;
+    $("youtubePlayer").replaceChildren();
+    const audio = $("uploadedAudioPlayer");
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.style.display = "none";
+});
+loadSongs();
+
+/* SHARE */
+$("shareButton").addEventListener("click", async () => {
+    if (!selectedUser) return;
+    const text = `🎄 Yangi yilingiz muborak, ${selectedUser.name}!\n\n${selectedUser.message}`;
+    if (navigator.share) {
+        try {
+            await navigator.share({title: "Yangi yil tabrigi", text});
+        } catch (error) {
+            if (error.name !== "AbortError") showToast("Ulashib bo‘lmadi.");
+        }
+    } else {
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast("Tabrik nusxalandi!");
+        } catch (error) {
+            showToast("Nusxalash bu brauzerda qo‘llab-quvvatlanmaydi.");
+        }
+    }
+});
+
+/* MODALS */
+function openModal(id) { $(id).classList.remove("hidden"); }
+function closeModal(id) { $(id).classList.add("hidden"); }
+document.querySelectorAll("[data-close]").forEach(button => {
+    button.addEventListener("click", () => closeModal(button.dataset.close));
+});
+document.querySelectorAll(".modal-overlay").forEach(overlay => {
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) overlay.classList.add("hidden");
+    });
+});
+$("secretDot").addEventListener("click", () => {
+    $("adminPassword").value = "";
+    $("loginError").textContent = "";
+    openModal("passwordModal");
+});
+
+/* ADMIN LOGIN */
+$("adminLoginButton").addEventListener("click", async () => {
+    try {
+        await api("/api/admin/login", {
+            method: "POST",
+            body: JSON.stringify({password: $("adminPassword").value})
+        });
+        closeModal("passwordModal");
+        openModal("adminModal");
+        await loadAdminRelatives();
+        await loadAdminSongs();
+        await loadTestStatus();
+        showToast("Admin panel ochildi.");
+    } catch (error) {
+        $("loginError").textContent = error.message;
+    }
+});
+$("adminPassword").addEventListener("keydown", event => {
+    if (event.key === "Enter") $("adminLoginButton").click();
+});
+
+/* ADMIN TABS */
+document.querySelectorAll(".tab-button").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".tab-button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+        button.classList.add("active");
+        $(button.dataset.tab).classList.add("active");
+    });
+});
+
+/* ADMIN CRUD */
+async function loadAdminRelatives() {
+    try {
+        const people = await api("/api/admin/relatives");
+        const list = $("relativesList");
+        list.replaceChildren();
+        if (!people.length) {
+            list.textContent = "Hozircha qarindoshlar yo‘q.";
+            return;
+        }
+        people.forEach(person => {
+            const item = document.createElement("div");
+            item.className = "relative-item";
+            const info = document.createElement("div");
+            info.className = "relative-info";
+            const name = document.createElement("strong");
+            name.textContent = person.name;
+            const message = document.createElement("span");
+            message.textContent = person.message;
+            info.append(name, message);
+
+            const actions = document.createElement("div");
+            actions.className = "relative-actions";
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.textContent = "✎";
+            edit.title = "Tahrirlash";
+            edit.addEventListener("click", () => editRelative(person));
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.textContent = "×";
+            remove.title = "O‘chirish";
+            remove.addEventListener("click", async () => {
+                if (!confirm(`${person.name} o‘chirilsinmi?`)) return;
+                try {
+                    await api(`/api/admin/relatives/${person.id}`, {method: "DELETE"});
+                    if (selectedUser && selectedUser.id === person.id) {
+                        localStorage.removeItem("newyear_user");
+                        selectedUser = null;
+                        isUnlocked = false;
+                        $("greetingSection").classList.add("hidden");
+                        $("identitySection").classList.remove("hidden");
+                    }
+                    await loadAdminRelatives();
+                    await loadRelatives();
+                    showToast("Qarindosh o‘chirildi.");
+                } catch (error) {
+                    showToast(error.message);
+                }
+            });
+            actions.append(edit, remove);
+            item.append(info, actions);
+            list.append(item);
+        });
+    } catch (error) {
+        $("relativesList").textContent = error.message;
+    }
+}
+
+function editRelative(person) {
+    $("editId").value = person.id;
+    $("newName").value = person.name;
+    $("newMessage").value = person.message;
+    $("formHeading").textContent = "✎ Tabrikni tahrirlash";
+    $("saveRelativeButton").textContent = "O‘zgarishlarni saqlash";
+    $("cancelEditButton").classList.remove("hidden");
+    $("newName").focus();
+}
+
+function resetAdminForm() {
+    $("editId").value = "";
+    $("newName").value = "";
+    $("newMessage").value = "";
+    $("formHeading").textContent = "+ Yangi qarindosh qo‘shish";
+    $("saveRelativeButton").textContent = "Saqlash";
+    $("cancelEditButton").classList.add("hidden");
+}
+$("cancelEditButton").addEventListener("click", resetAdminForm);
+
+$("saveRelativeButton").addEventListener("click", async () => {
+    const id = $("editId").value;
+    const name = $("newName").value.trim();
+    const message = $("newMessage").value.trim();
+    if (!name || !message) {
+        $("adminMessage").textContent = "Ism va tabrik matnini kiriting.";
+        return;
+    }
+    try {
+        const editing = Boolean(id);
+        await api(editing ? `/api/admin/relatives/${id}` : "/api/admin/relatives", {
+            method: editing ? "PUT" : "POST",
+            body: JSON.stringify({name, message})
+        });
+        $("adminMessage").textContent = editing ? "O‘zgarishlar saqlandi!" : "Yangi qarindosh qo‘shildi!";
+        resetAdminForm();
+        await loadAdminRelatives();
+        await loadRelatives();
+        if (selectedUser && editing && String(selectedUser.id) === String(id)) {
+            await selectUser(id);
+        }
+        showToast("Ma’lumotlar saqlandi.");
+    } catch (error) {
+        $("adminMessage").textContent = error.message;
+    }
+});
+
+/* ADMIN MUSIC MANAGEMENT */
+async function loadAdminSongs() {
+    try {
+        const songs = await api("/api/admin/songs");
+        const list = $("adminSongsList");
+        list.replaceChildren();
+        if (!songs.length) { list.textContent = "Hozircha qo‘shiqlar yo‘q."; return; }
+        songs.forEach(song => {
+            const item = document.createElement("div");
+            item.className = "relative-item";
+            const info = document.createElement("div");
+            info.className = "relative-info";
+            const title = document.createElement("strong"); title.textContent = song.title;
+            const source = document.createElement("span");
+            source.textContent = song.media_type === "file" ? "Yuklangan audio" : "YouTube havolasi";
+            info.append(title, source);
+            const remove = document.createElement("button");
+            remove.type = "button"; remove.textContent = "×"; remove.title = "O‘chirish";
+            remove.addEventListener("click", async () => {
+                if (!confirm(`“${song.title}” qo‘shig‘i o‘chirilsinmi?`)) return;
+                try { await api(`/api/admin/songs/${song.id}`, {method:"DELETE"}); await loadAdminSongs(); await loadSongs(); showToast("Qo‘shiq o‘chirildi."); }
+                catch (error) { showToast(error.message); }
+            });
+            item.append(info, remove); list.append(item);
+        });
+    } catch (error) { $("adminSongsList").textContent = error.message; }
+}
+
+$("uploadSongButton").addEventListener("click", async () => {
+    const file = $("songFile").files[0];
+    if (!file) { $("songAdminMessage").textContent = "Avval fayl tanlang."; return; }
+    const form = new FormData();
+    form.append("audio_file", file);
+    const button = $("uploadSongButton");
+    button.disabled = true;
+    button.textContent = "Yuklanmoqda...";
+    try {
+        const response = await fetch("/api/admin/songs", {method:"POST", body:form, credentials:"same-origin"});
+        let result;
+        try { result = await response.json(); }
+        catch (_) { throw new Error("Serverdan javob kelmadi. app.py ni qayta ishga tushiring."); }
+        if (!response.ok || !result.success) throw new Error(result.error || "Musiqani yuklash amalga oshmadi.");
+        $("songFile").value = "";
+        $("songAdminMessage").textContent = `“${result.title}” nomi bilan musiqa qo‘shildi!`;
+        await loadAdminSongs(); await loadSongs();
+        showToast(`✓ “${result.title}” yuklandi!`);
+    } catch (error) {
+        $("songAdminMessage").textContent = error.message;
+        showToast("Yuklash amalga oshmadi: " + error.message);
+    }
+    finally { button.disabled = false; button.textContent = "Tanlangan musiqani yuklash"; }
+});
+
+$("addSongButton").addEventListener("click", async () => {
+    const title = $("songTitle").value.trim();
+    const youtube_id = $("songUrl").value.trim();
+    try {
+        await api("/api/admin/songs", {method:"POST", body:JSON.stringify({title, youtube_id})});
+        $("songTitle").value = ""; $("songUrl").value = "";
+        $("songAdminMessage").textContent = "Qo‘shiq muvaffaqiyatli qo‘shildi!";
+        await loadAdminSongs(); await loadSongs();
+    } catch (error) { $("songAdminMessage").textContent = error.message; }
+});
+
+/* TEST MODE */
+async function loadTestStatus() {
+    try {
+        const data = await api("/api/countdown");
+        testMode = data.test_mode;
+        $("testStatus").textContent = testMode ? "🟢 Sinov rejimi yoqilgan" : "⚪ Sinov rejimi o‘chirilgan";
+        $("testButton").textContent = testMode ? "Sinov rejimini o‘chirish" : "Taymerni hozir sinab ko‘rish";
+    } catch (error) {
+        console.error(error);
+    }
+}
+$("testButton").addEventListener("click", async () => {
+    try {
+        const nextState = !testMode;
+        await api("/api/admin/test-mode", {
+            method: "POST",
+            body: JSON.stringify({enabled: nextState})
+        });
+        testMode = nextState;
+        await loadTestStatus();
+        await loadCountdown();
+        if (testMode) {
+            updateCountdown();
+            showToast("Sinov rejimi yoqildi!");
+        } else {
+            isUnlocked = false;
+            if (selectedUser) {
+                $("lockedContent").classList.remove("hidden");
+                $("unlockedContent").classList.add("hidden");
+                $("greetingSection").classList.remove("unlocked-card");
+            }
+            fireworkParticles = [];
+            clearInterval(fireworksTimer);
+            $("fireworkCanvas").classList.remove("visible");
+            updateCountdown();
+            showToast("Haqiqiy taymer qayta ishga tushdi.");
+        }
+    } catch (error) {
+        showToast(error.message);
+    }
+});
+
+/* ADMIN LOGOUT */
+$("adminLogoutButton").addEventListener("click", async () => {
+    try {
+        await api("/api/admin/logout", {method: "POST"});
+        closeModal("adminModal");
+        testMode = false;
+        isUnlocked = false;
+        if (selectedUser) {
+            $("lockedContent").classList.remove("hidden");
+            $("unlockedContent").classList.add("hidden");
+            $("greetingSection").classList.remove("unlocked-card");
+        }
+        fireworkParticles = [];
+        clearInterval(fireworksTimer);
+        $("fireworkCanvas").classList.remove("visible");
+        await loadCountdown();
+        updateCountdown();
+        showToast("Admin paneldan chiqildi.");
+    } catch (error) {
+        showToast(error.message);
+    }
+});
+
+/* START */
+async function initializeApp() {
+    initSnow();
+    await loadCountdown();
+    await loadRelatives();
+    await loadTestStatus();
+    updateCountdown();
+}
+initializeApp();
+
+window.addEventListener("resize", () => {
+    const snow = $("snowCanvas");
+    resizeCanvas(snow, snow.getContext("2d"));
+    snowGround = new Array(Math.ceil(innerWidth / 3)).fill(0);
+    const confetti = $("confettiCanvas");
+    resizeCanvas(confetti, confetti.getContext("2d"));
+    const fireworks = $("fireworkCanvas");
+    resizeCanvas(fireworks, fireworks.getContext("2d"));
+});
+</script>
+</body>
+</html>
