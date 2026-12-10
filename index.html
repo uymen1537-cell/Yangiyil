@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎄 Yangi Yil Tabriklari 2027</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="snow-canvas"></canvas>
+
+    <div id="santa" class="santa hidden">
+        <div class="santa-sleigh">🎅🛷</div>
+    </div>
+
+    <audio id="bg-music" preload="auto"></audio>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">✨ Yangi Yil 2027 ✨</h1>
+            <p class="subtitle">Sevimli yaqinlarimga...</p>
+        </header>
+
+        <!-- Bir martalik tanishuv -->
+        <div id="identify-section" class="glass-card identify-section hidden">
+            <h2>Kimligingizni tanlang</h2>
+            <p class="hint">O'zingizni ro'yxatdan toping</p>
+            <div id="people-list" class="people-list"></div>
+            <p class="small-hint">Agar ismingiz yo'q bo'lsa, admin qo'shishi kerak</p>
+        </div>
+
+        <!-- Asosiy qism -->
+        <div id="main-section" class="main-section hidden">
+            <div class="welcome-bar">
+                <span>Salom, <strong id="user-name">...</strong>!</span>
+            </div>
+
+            <div class="countdown-wrapper glass-card">
+                <h2 class="countdown-title">Yangi yilgacha qolgan vaqt</h2>
+                <div class="countdown" id="countdown">
+                    <div class="time-box">
+                        <span class="time-value" id="days">00</span>
+                        <span class="time-label">Kun</span>
+                    </div>
+                    <div class="time-box">
+                        <span class="time-value" id="hours">00</span>
+                        <span class="time-label">Soat</span>
+                    </div>
+                    <div class="time-box">
+                        <span class="time-value" id="minutes">00</span>
+                        <span class="time-label">Daqiqa</span>
+                    </div>
+                    <div class="time-box">
+                        <span class="time-value" id="seconds">00</span>
+                        <span class="time-label">Soniya</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="card-section" class="card-section">
+                <div id="locked-card" class="glass-card locked-card">
+                    <div class="lock-icon">🔒</div>
+                    <h3>Shaxsiy tabriknoma</h3>
+                    <p class="lock-text">Tabriknoma Yangi yil kirishi bilan avtomatik ochiladi!</p>
+                    <p class="lock-sub">Vaqt yetganda bu yerda sizga atalgan maxsus xabar paydo bo'ladi ✨</p>
+                </div>
+
+                <div id="unlocked-card" class="glass-card unlocked-card hidden">
+                    <div class="sparkle">✨</div>
+                    <h3 class="card-greeting">Hurmatli <span id="card-name"></span>!</h3>
+                    <div class="message-box">
+                        <p id="personal-message"></p>
+                    </div>
+                    <div class="card-footer">🎄 Yangi Yilingiz Muborak! 🎁</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button id="music-btn" class="music-btn" title="Musiqani yoqish/o'chirish">
+        <span id="music-icon">🎵</span>
+    </button>
+
+    <div id="admin-dot" class="admin-dot"></div>
+
+    <!-- Admin login -->
+    <div id="admin-login-modal" class="modal hidden">
+        <div class="modal-content glass-card">
+            <h3>🔐 Admin kirish</h3>
+            <input type="password" id="admin-password" placeholder="Parolni kiriting..." autocomplete="off">
+            <div class="modal-actions">
+                <button id="admin-login-btn" class="btn-primary">Kirish</button>
+                <button id="admin-cancel-btn" class="btn-secondary">Bekor</button>
+            </div>
+            <p id="login-error" class="error-msg hidden">Noto'g'ri parol!</p>
+        </div>
+    </div>
+
+    <!-- Admin panel -->
+    <div id="admin-panel" class="modal hidden">
+        <div class="modal-content admin-panel glass-card">
+            <div class="admin-header">
+                <h3>🛠️ Admin Panel</h3>
+                <button id="admin-close-btn" class="btn-close">✕</button>
+            </div>
+
+            <div class="admin-section">
+                <h4>Yangi qarindosh qo'shish</h4>
+                <input type="text" id="new-name" placeholder="Ismi (masalan: Ota)">
+                <textarea id="new-message" rows="4" placeholder="Shaxsiy tabrik matni..."></textarea>
+                <button id="add-person-btn" class="btn-primary">Qo'shish</button>
+            </div>
+
+            <div class="admin-section">
+                <h4>Mavjud qarindoshlar</h4>
+                <div id="admin-people-list" class="admin-people-list"></div>
+            </div>
+
+            <!-- MUSIQA -->
+            <div class="admin-section">
+                <h4>🎵 Musiqa boshqarish</h4>
+                <p class="hint" style="margin-bottom:12px;">MP3, OGG, WAV, M4A, AAC formatlarini yuklash mumkin</p>
+                <div class="music-upload-area">
+                    <input type="file" id="music-file-input" accept=".mp3,.ogg,.wav,.m4a,.aac,audio/*" multiple>
+                    <button id="upload-music-btn" class="btn-primary">Musiqa yuklash</button>
+                </div>
+                <div id="upload-status" class="upload-status hidden"></div>
+                <div id="admin-music-list" class="admin-music-list"></div>
+            </div>
+
+            <div class="admin-section test-section">
+                <h4>🧪 Test rejimi</h4>
+                <p class="hint">Yangi yil kelishini kutmasdan tabrikni ochib ko'rish</p>
+                <button id="test-unlock-btn" class="btn-warning">Taymerni hozir sinab ko'rish</button>
+                <button id="reset-test-btn" class="btn-secondary hidden" style="margin-top:8px;">Testni bekor qilish</button>
+            </div>
+
+            <button id="admin-logout-btn" class="btn-secondary full-width">Chiqish</button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        const TARGET_DATE = new Date('2027-01-01T00:00:00');
+        let currentUser = null;
+        let isUnlocked = false;
+        let testMode = false;
+        let musicPlaylist = [];
+        let currentTrack = 0;
+        let musicPlaying = false;
+
+        const identifySection = document.getElementById('identify-section');
+        const mainSection = document.getElementById('main-section');
+        const peopleList = document.getElementById('people-list');
+        const userNameEl = document.getElementById('user-name');
+        const lockedCard = document.getElementById('locked-card');
+        const unlockedCard = document.getElementById('unlocked-card');
+        const personalMessage = document.getElementById('personal-message');
+        const cardName = document.getElementById('card-name');
+        const musicBtn = document.getElementById('music-btn');
+        const musicIcon = document.getElementById('music-icon');
+        const bgMusic = document.getElementById('bg-music');
+        const adminDot = document.getElementById('admin-dot');
+        const adminLoginModal = document.getElementById('admin-login-modal');
+        const adminPanel = document.getElementById('admin-panel');
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const snowCanvas = document.getElementById('snow-canvas');
+
+        function saveUser(user) {
+            localStorage.setItem('ny_user', JSON.stringify(user));
+        }
+        function loadUser() {
+            try { return JSON.parse(localStorage.getItem('ny_user')); }
+            catch { return null; }
+        }
+
+        async function fetchPeople() {
+            const res = await fetch('/api/people');
+            return await res.json();
+        }
+        async function fetchMessage(id) {
+            const res = await fetch(`/api/message/${id}`);
+            return await res.json();
+        }
+        async function fetchMusicList() {
+            try {
+                const res = await fetch('/api/music-list');
+                const data = await res.json();
+                if (data.length && typeof data[0] === 'string') {
+                    return data.map(url => ({ url, filename: url.split('/').pop() }));
+                }
+                return data;
+            } catch { return []; }
+        }
+
+        async function init() {
+            initSnow();
+
+            // Musiqa playlistini yuklash
+            const tracks = await fetchMusicList();
+            musicPlaylist = tracks.map(t => t.url || t);
+            if (musicPlaylist.length > 0) {
+                // Oxirgi trekni eslab qolish (refreshda ham)
+                const savedTrack = parseInt(localStorage.getItem('ny_track') || '0', 10);
+                currentTrack = (savedTrack >= 0 && savedTrack < musicPlaylist.length) ? savedTrack : 0;
+                bgMusic.src = musicPlaylist[currentTrack];
+                bgMusic.volume = 0.5;
+                bgMusic.loop = false; // alohida treklar, ended da keyingisiga o'tadi
+                tryAutoPlay();
+            }
+
+            // Bir marta so'raladi — localStorage da saqlanadi, refreshda ham qoladi
+            currentUser = loadUser();
+            if (currentUser && currentUser.id) {
+                showMainSection();
+            } else {
+                await showIdentifySection();
+            }
+
+            startCountdown();
+            startSanta();
+            bindEvents();
+
+            // Brauzer autoplay bloklasa — birinchi bosishda musiqa boshlansin
+            document.body.addEventListener('click', unlockAudioOnce, { once: true });
+            document.body.addEventListener('touchstart', unlockAudioOnce, { once: true });
+        }
+
+        function unlockAudioOnce() {
+            if (musicPlaylist.length > 0 && !musicPlaying) {
+                tryAutoPlay();
+            }
+        }
+
+        function tryAutoPlay() {
+            if (musicPlaylist.length === 0) return;
+            if (!bgMusic.src) {
+                bgMusic.src = musicPlaylist[currentTrack];
+            }
+            const p = bgMusic.play();
+            if (p !== undefined) {
+                p.then(() => {
+                    musicPlaying = true;
+                    musicIcon.textContent = '🔊';
+                }).catch(() => {
+                    // Brauzer blokladi — foydalanuvchi biror joy bosganda unlockAudioOnce ishlaydi
+                    musicPlaying = false;
+                    musicIcon.textContent = '🎵';
+                });
+            }
+        }
+
+        async function showIdentifySection() {
+            identifySection.classList.remove('hidden');
+            mainSection.classList.add('hidden');
+            const people = await fetchPeople();
+            peopleList.innerHTML = '';
+            if (people.length === 0) {
+                peopleList.innerHTML = '<p class="empty">Hali hech kim qo\'shilmagan. Admin panel orqali qo\'shing.</p>';
+                return;
+            }
+            people.forEach(p => {
+                const btn = document.createElement('button');
+                btn.className = 'person-btn';
+                btn.textContent = p.name;
+                btn.onclick = () => selectUser(p);
+                peopleList.appendChild(btn);
+            });
+        }
+
+        function selectUser(person) {
+            currentUser = person;
+            saveUser(person);
+            showMainSection();
+            // Ism tanlanganda musiqa ham ishga tushsin
+            tryAutoPlay();
+        }
+
+        function showMainSection() {
+            identifySection.classList.add('hidden');
+            mainSection.classList.remove('hidden');
+            userNameEl.textContent = currentUser.name;
+            checkUnlock();
+        }
+
+        function startCountdown() {
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+
+        function getRemaining() {
+            if (testMode) return 0;
+            return Math.max(0, TARGET_DATE - new Date());
+        }
+
+        function updateCountdown() {
+            const diff = getRemaining();
+            document.getElementById('days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+            document.getElementById('hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+            if (diff <= 0 && !isUnlocked) unlockCard();
+        }
+
+        function checkUnlock() {
+            if (getRemaining() <= 0) unlockCard();
+            else {
+                lockedCard.classList.remove('hidden');
+                unlockedCard.classList.add('hidden');
+                isUnlocked = false;
+            }
+        }
+
+        async function unlockCard() {
+            if (isUnlocked) return;
+            isUnlocked = true;
+            lockedCard.classList.add('hidden');
+            unlockedCard.classList.remove('hidden');
+
+            if (currentUser) {
+                const data = await fetchMessage(currentUser.id);
+                if (data.message) {
+                    cardName.textContent = data.name;
+                    personalMessage.textContent = data.message;
+                }
+            }
+            launchConfetti();
+            flySantaFast();
+        }
+
+        function toggleMusic() {
+            if (musicPlaylist.length === 0) {
+                alert('Hali musiqa yuklanmagan.\nAdmin panel orqali musiqa qo\'shing.');
+                return;
+            }
+            if (musicPlaying) {
+                bgMusic.pause();
+                musicPlaying = false;
+                musicIcon.textContent = '🎵';
+            } else {
+                if (!bgMusic.src) bgMusic.src = musicPlaylist[currentTrack];
+                bgMusic.play().then(() => {
+                    musicPlaying = true;
+                    musicIcon.textContent = '🔊';
+                }).catch(() => {
+                    musicPlaying = false;
+                    musicIcon.textContent = '🎵';
+                });
+            }
+        }
+
+        // Trek tugaganda avtomatik keyingisiga o'tadi (playlist aylanib turadi)
+        bgMusic.addEventListener('ended', () => {
+            if (musicPlaylist.length === 0) return;
+            currentTrack = (currentTrack + 1) % musicPlaylist.length;
+            localStorage.setItem('ny_track', String(currentTrack));
+            bgMusic.src = musicPlaylist[currentTrack];
+            bgMusic.play().then(() => {
+                musicPlaying = true;
+                musicIcon.textContent = '🔊';
+            }).catch(() => {});
+        });
+
+        function initSnow() {
+            const canvas = snowCanvas;
+            const ctx = canvas.getContext('2d');
+            let width, height, flakes = [];
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+            for (let i = 0; i < 120; i++) {
+                flakes.push({
+                    x: Math.random() * width, y: Math.random() * height,
+                    r: Math.random() * 3 + 1, d: Math.random() * 1.5 + 0.5,
+                    opacity: Math.random() * 0.6 + 0.3
+                });
+            }
+            function draw() {
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.beginPath();
+                flakes.forEach(f => {
+                    ctx.globalAlpha = f.opacity;
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                });
+                ctx.fill();
+                ctx.globalAlpha = 1;
+                flakes.forEach(f => {
+                    f.y += f.d;
+                    f.x += Math.sin(f.y * 0.01) * 0.5;
+                    if (f.y > height) { f.y = -10; f.x = Math.random() * width; }
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function startSanta() {
+            const santa = document.getElementById('santa');
+            function fly() {
+                santa.classList.remove('hidden');
+                santa.style.animation = 'none';
+                void santa.offsetWidth;
+                santa.style.animation = 'santaFly 18s linear';
+                setTimeout(() => santa.classList.add('hidden'), 18000);
+            }
+            setTimeout(fly, 8000);
+            setInterval(fly, 40000 + Math.random() * 15000);
+        }
+
+        function flySantaFast() {
+            const santa = document.getElementById('santa');
+            santa.classList.remove('hidden');
+            santa.style.animation = 'none';
+            void santa.offsetWidth;
+            santa.style.animation = 'santaFly 7s linear';
+            setTimeout(() => santa.classList.add('hidden'), 7000);
+        }
+
+        function launchConfetti() {
+            const canvas = confettiCanvas;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.style.display = 'block';
+            const pieces = [];
+            const colors = ['#FFD700','#FF4500','#00FF7F','#FF69B4','#00BFFF','#FFFFFF','#FF1493'];
+            for (let i = 0; i < 180; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5, h: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 6, vy: Math.random() * 4 + 2,
+                    rot: Math.random() * 360, rotSpeed: (Math.random() - 0.5) * 10
+                });
+            }
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.rot += p.rotSpeed;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 220) requestAnimationFrame(animate);
+                else canvas.style.display = 'none';
+            }
+            animate();
+        }
+
+        function bindEvents() {
+            musicBtn.onclick = toggleMusic;
+
+            adminDot.onclick = () => {
+                adminLoginModal.classList.remove('hidden');
+                document.getElementById('admin-password').value = '';
+                document.getElementById('login-error').classList.add('hidden');
+            };
+
+            document.getElementById('admin-cancel-btn').onclick = () => {
+                adminLoginModal.classList.add('hidden');
+            };
+
+            document.getElementById('admin-login-btn').onclick = async () => {
+                const pwd = document.getElementById('admin-password').value;
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({password: pwd})
+                });
+                const data = await res.json();
+                if (data.success) {
+                    adminLoginModal.classList.add('hidden');
+                    openAdminPanel();
+                } else {
+                    document.getElementById('login-error').classList.remove('hidden');
+                }
+            };
+
+            document.getElementById('admin-password').addEventListener('keypress', e => {
+                if (e.key === 'Enter') document.getElementById('admin-login-btn').click();
+            });
+
+            document.getElementById('admin-close-btn').onclick = () => adminPanel.classList.add('hidden');
+            document.getElementById('admin-logout-btn').onclick = async () => {
+                await fetch('/api/admin/logout', {method: 'POST'});
+                adminPanel.classList.add('hidden');
+            };
+
+            document.getElementById('add-person-btn').onclick = addPerson;
+            document.getElementById('upload-music-btn').onclick = uploadMusic;
+            document.getElementById('test-unlock-btn').onclick = () => {
+                testMode = true;
+                document.getElementById('reset-test-btn').classList.remove('hidden');
+                unlockCard();
+            };
+            document.getElementById('reset-test-btn').onclick = () => {
+                testMode = false;
+                isUnlocked = false;
+                document.getElementById('reset-test-btn').classList.add('hidden');
+                checkUnlock();
+            };
+        }
+
+        async function openAdminPanel() {
+            adminPanel.classList.remove('hidden');
+            await loadAdminPeople();
+            await loadAdminMusic();
+        }
+
+        async function loadAdminPeople() {
+            const res = await fetch('/api/admin/people');
+            if (!res.ok) {
+                alert('Admin sessiyasi tugagan. Qayta kiring.');
+                adminPanel.classList.add('hidden');
+                return;
+            }
+            const people = await res.json();
+            const list = document.getElementById('admin-people-list');
+            list.innerHTML = '';
+            people.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'admin-person-item';
+                div.innerHTML = `
+                    <div class="admin-person-info">
+                        <strong>${escapeHtml(p.name)}</strong>
+                        <p class="msg-preview">${escapeHtml(p.message.substring(0, 80))}${p.message.length > 80 ? '...' : ''}</p>
+                    </div>
+                    <div class="admin-person-actions">
+                        <button class="btn-edit" data-id="${p.id}">✏️</button>
+                        <button class="btn-delete" data-id="${p.id}">🗑️</button>
+                    </div>`;
+                list.appendChild(div);
+            });
+            list.querySelectorAll('.btn-edit').forEach(btn => {
+                btn.onclick = () => editPerson(btn.dataset.id, people);
+            });
+            list.querySelectorAll('.btn-delete').forEach(btn => {
+                btn.onclick = () => deletePerson(btn.dataset.id);
+            });
+        }
+
+        function escapeHtml(text) {
+            const d = document.createElement('div');
+            d.textContent = text;
+            return d.innerHTML;
+        }
+
+        async function addPerson() {
+            const nameInput = document.getElementById('new-name');
+            const msgInput = document.getElementById('new-message');
+            const btn = document.getElementById('add-person-btn');
+            const name = nameInput.value.trim();
+            const message = msgInput.value.trim();
+
+            if (!name || !message) {
+                alert('Ism va tabrik matnini to\'ldiring!');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Saqlanmoqda...';
+
+            try {
+                const res = await fetch('/api/admin/people', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({name: name, message: message})
+                });
+
+                let data = {};
+                try { data = await res.json(); } catch(e) {}
+
+                if (res.status === 401) {
+                    alert('Sessiya tugagan. Admin panelni yopib, qayta kiring.');
+                    adminPanel.classList.add('hidden');
+                    return;
+                }
+
+                if (res.ok && data.success) {
+                    nameInput.value = '';
+                    msgInput.value = '';
+                    await loadAdminPeople();
+                    alert('✅ Muvaffaqiyatli qo\'shildi: ' + name);
+                } else {
+                    alert(data.error || ('Xatolik: ' + res.status));
+                }
+            } catch (err) {
+                alert('Tarmoq xatosi: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Qo'shish";
+            }
+        }
+
+        async function editPerson(id, people) {
+            const person = people.find(p => p.id == id);
+            if (!person) return;
+            const newName = prompt('Yangi ism:', person.name);
+            if (newName === null) return;
+            const newMsg = prompt('Yangi tabrik matni:', person.message);
+            if (newMsg === null) return;
+            if (!newName.trim() || !newMsg.trim()) { alert('Bo\'sh qoldirish mumkin emas!'); return; }
+            const res = await fetch(`/api/admin/people/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name: newName.trim(), message: newMsg.trim()})
+            });
+            const data = await res.json();
+            if (data.success) await loadAdminPeople();
+            else alert(data.error || 'Xatolik');
+        }
+
+        async function deletePerson(id) {
+            if (!confirm('Rostdan o\'chirmoqchimisiz?')) return;
+            const res = await fetch(`/api/admin/people/${id}`, {method: 'DELETE'});
+            const data = await res.json();
+            if (data.success) await loadAdminPeople();
+            else alert(data.error || 'Xatolik');
+        }
+
+        // ===== MUSIQA ADMIN =====
+        async function loadAdminMusic() {
+            const res = await fetch('/api/admin/music');
+            if (!res.ok) return;
+            const tracks = await res.json();
+            const list = document.getElementById('admin-music-list');
+            list.innerHTML = '';
+            if (tracks.length === 0) {
+                list.innerHTML = '<p class="empty-music">Hali musiqa yo\'q. Yuqoridan yuklang.</p>';
+                return;
+            }
+            tracks.forEach(t => {
+                const filename = t.filename || (t.url || t).split('/').pop();
+                const div = document.createElement('div');
+                div.className = 'admin-music-item';
+                div.innerHTML = `
+                    <span class="music-name">🎵 ${escapeHtml(filename)}</span>
+                    <button class="btn-delete-music" data-filename="${escapeHtml(filename)}">🗑️</button>`;
+                list.appendChild(div);
+            });
+            list.querySelectorAll('.btn-delete-music').forEach(btn => {
+                btn.onclick = () => deleteMusic(btn.dataset.filename);
+            });
+        }
+
+        async function uploadMusic() {
+            const input = document.getElementById('music-file-input');
+            const files = input.files;
+            if (!files || files.length === 0) {
+                alert('Avval fayl tanlang!');
+                return;
+            }
+            const status = document.getElementById('upload-status');
+            status.classList.remove('hidden');
+            status.textContent = 'Yuklanmoqda...';
+            status.style.color = '#FFD700';
+
+            let successCount = 0;
+            for (const file of files) {
+                const formData = new FormData();
+                formData.append('file', file);
+                try {
+                    const res = await fetch('/api/admin/music/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (data.success) successCount++;
+                    else alert(data.error || 'Xatolik');
+                } catch (e) {
+                    alert('Yuklashda xatolik: ' + e.message);
+                }
+            }
+            status.textContent = successCount + ' ta musiqa muvaffaqiyatli yuklandi!';
+            status.style.color = '#4ECDC4';
+            input.value = '';
+            await loadAdminMusic();
+
+            const tracks = await fetchMusicList();
+            musicPlaylist = tracks.map(t => t.url || t);
+            if (musicPlaylist.length > 0 && !bgMusic.src) {
+                bgMusic.src = musicPlaylist[0];
+                tryAutoPlay();
+            }
+            setTimeout(() => status.classList.add('hidden'), 3000);
+        }
+
+        async function deleteMusic(filename) {
+            if (!confirm('"' + filename + '" o\'chirilsinmi?')) return;
+            const res = await fetch('/api/admin/music/' + encodeURIComponent(filename), {method: 'DELETE'});
+            const data = await res.json();
+            if (data.success) {
+                await loadAdminMusic();
+                const tracks = await fetchMusicList();
+                musicPlaylist = tracks.map(t => t.url || t);
+            } else alert(data.error || 'Xatolik');
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
